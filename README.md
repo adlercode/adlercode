@@ -28,3 +28,14 @@ Claude Code e agentes de IA · segurança web
 ## Contato
 
 [namtech.com.br](https://namtech.com.br) · [NAM Tech no GitHub](https://github.com/namtechbr)
+
+## Alguns projetos
+
+<p>
+  <a href="https://sagan.namtech.com.br"><img src="imagens/sagan-capa.jpg" alt="Observatório Sagan" width="15%"></a>
+  <img src="imagens/collynha-capa.jpg" alt="Collynha" width="15%">
+  <img src="imagens/valencia-capa.jpg" alt="Laboratório Valência" width="15%">
+  <img src="imagens/fisica-capa.jpg" alt="Laboratório Euler" width="15%">
+  <a href="https://namtech.com.br/demos/doce-ana/"><img src="imagens/doce-ana-capa.jpg" alt="Demonstração de confeitaria" width="15%"></a>
+  <a href="https://namtech.com.br/demos/clinica/"><img src="imagens/clinica-capa.jpg" alt="Demonstração de sistema de clínica" width="15%"></a>
+</p>
