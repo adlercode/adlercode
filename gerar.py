@@ -19,6 +19,7 @@ pixel mora aqui e o movimento é só CSS.
 Uso:  python3 gerar.py     (depois: commit + push da pasta imagens/)
 """
 
+import base64
 import math
 import random
 import re
@@ -53,6 +54,7 @@ FAIXAS_DO_CEU = ["#0d1630", "#10203d", "#142c4a", "#183a56"]
 LUA, LUZ_DO_POSTE = "#ffe9a8", "#ffd98a"
 LUA_FORMA = ["..mmm..", ".mmm...", "mmm....", "mm.....", "mmm....", ".mmm...", "..mmm.."]
 PREDIO, JANELA_APAGADA, PREDIO_AO_FUNDO, POEIRA = "#1b2545", "#121a33", "#10182f", "#3a4670"
+MOLDURA = "#2b3a67"
 
 MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
 
@@ -88,7 +90,7 @@ LETRAS = {
     "6": ".##/#../###/#.#/###", "7": "###/..#/.#./.#./.#.", "8": "###/#.#/###/#.#/###",
     "9": "###/#.#/###/..#/##.", " ": "../../../../..", "·": "././#/./.", ":": "./#/./#/.",
     "=": ".../###/.../###/...", ",": "../../../.#/#.", "●": ".../###/###/###/...",
-    ".": "././././#", ">": "#../.#./..#/.#./#..", "-": ".../.../###/.../...",
+    "♥": ".#.#./#####/#####/.###./..#..", ".": "././././#", ">": "#../.#./..#/.#./#..", "-": ".../.../###/.../...",
 }
 # Acentos ficam duas linhas acima da letra (sobra uma linha de respiro).
 ACENTOS = {"́": "..#/.#.", "̂": ".#./#.#"}  # agudo e circunflexo
@@ -197,12 +199,19 @@ def texto(frase, x, y, cor, escala=2, a_direita=False, digita=None, classe="d"):
     )
 
 
-def painel(largura, altura, titulo, corpo, estilo="", descricao="", fundo=FUNDO):
+def painel(largura, altura, titulo, corpo, estilo="", descricao="", fundo=FUNDO, borda=None):
     """Monta o SVG de uma peça: fundo com os cantos "mordidos" em um pixel (no
     lugar de canto arredondado), o CSS que todas usam e o corpo da peça."""
     forma = (f"M{P},0H{largura - P}V{P}H{largura}V{altura - P}H{largura - P}V{altura}"
              f"H{P}V{altura - P}H0V{P}H{P}Z")
     desc = f"<desc>{escape(descricao)}</desc>" if descricao else ""
+    moldura = ""
+    if borda:  # moldura de um pixel, com os quatro cantos na cor `borda`
+        l, a = largura - 4 * P, altura - 4 * P
+        linhas = (f"M{2 * P},{P}h{l}v{P}h-{l}z" f"M{2 * P},{altura - 2 * P}h{l}v{P}h-{l}z"
+                  f"M{P},{2 * P}h{P}v{a}h-{P}z" f"M{largura - 2 * P},{2 * P}h{P}v{a}h-{P}z")
+        cantos = quadrados([(x, y) for y in (P, altura - 2 * P) for x in (P, largura - 2 * P)])
+        moldura = f'<path fill="{MOLDURA}" d="{linhas}"/><path fill="{borda}" d="{cantos}"/>'
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {largura} {altura}" role="img" aria-label="{escape(titulo)}" shape-rendering="crispEdges">
 <title>{escape(titulo)}</title>{desc}
 <style>
@@ -215,7 +224,7 @@ def painel(largura, altura, titulo, corpo, estilo="", descricao="", fundo=FUNDO)
 /* Quem pediu menos movimento vê a peça pronta e parada. */
 @media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}
 </style>
-<path d="{forma}" fill="{fundo}"/>
+<path d="{forma}" fill="{fundo}"/>{moldura}
 {corpo}
 </svg>
 """
@@ -245,7 +254,7 @@ def enfeites_do_fundo():
     sorte = random.Random("fundo")  # semente fixa: o fundo não muda a cada geração
     poeira = [(sorte.randrange(12, LARGURA - 12, 2), sorte.randrange(52, CHAO * P - 80, 2)) for _ in range(90)]
     # Faixas do céu: cada uma cobre daqui até a rua, a mais clara por último.
-    pecas = [bloco(0, CHAO - (len(FAIXAS_DO_CEU) - k) * 13, LARGURA // P, (len(FAIXAS_DO_CEU) - k) * 13, cor)
+    pecas = [bloco(2, CHAO - (len(FAIXAS_DO_CEU) - k) * 13, LARGURA // P - 4, (len(FAIXAS_DO_CEU) - k) * 13, cor)
              for k, cor in enumerate(FAIXAS_DO_CEU)]
     pecas.append(f'<g class="t" style="animation-delay:.8s">{figura(LUA_FORMA, {"m": LUA}, 205, 13)}</g>')
     # A poeira aparece em três levas, e a última fica cintilando devagar.
@@ -422,7 +431,7 @@ def noite(dados):
         "</g>",
         *cortina(),
     ])
-    return painel(LARGURA, ALTURA, "Noite de commits", corpo, estilo, descricao)
+    return painel(LARGURA, ALTURA, "Noite de commits", corpo, estilo, descricao, borda=LUA)
 
 
 # ── Peças menores do README ──────────────────────────────────────────────
@@ -452,7 +461,7 @@ def titulo_de_secao(frase, cor):
              + f'<path fill="{cor}" opacity=".45" d="{pontilhado}"/>')
     estilo = (".dl{animation:digita 12s steps(1,end) backwards infinite}\n"
               "@keyframes digita{0%{opacity:0}1%,92%{opacity:1}93%,100%{opacity:0}}")
-    return painel(LARGURA, 44, frase, corpo, estilo)
+    return painel(LARGURA, 44, frase, corpo, estilo, borda=cor)
 
 
 def faixa_de_ferramentas():
@@ -472,7 +481,7 @@ def faixa_de_ferramentas():
         )
         x += largura + 10
     estilo = ".j{animation:janela 5s steps(1,end) infinite}\n@keyframes janela{0%,88%{opacity:1}92%{opacity:.25}}"
-    return painel(LARGURA, y + altura_do_selo + 18, "Ferramentas: " + ", ".join(FERRAMENTAS), "\n".join(pecas), estilo)
+    return painel(LARGURA, y + altura_do_selo + 18, "Ferramentas: " + ", ".join(FERRAMENTAS), "\n".join(pecas), estilo, borda=CLARO)
 
 
 def botao(frase, cor):
@@ -493,10 +502,75 @@ def botao_start():
                   fundo="#ffc56b")
 
 
+# arquivo da foto em imagens/ → (nome na carta, cor da moldura)
+CARTAS = {
+    "sagan": ("Sagan", CORES["Sagan"]), "collynha": ("Collynha", CORES["Collynha"]),
+    "valencia": ("Valência", CORES["Valência"]), "fisica": ("Euler", CORES["Euler"]),
+    "nanquim": ("Nanquim", CLARO), "whisky": ("Meridiem", CORES["Euler"]),
+    "nilberto": ("Nilberto", "#ff5a5a"), "manhattan": ("Manhattan", CORES["Sagan"]),
+    "hospedagem": ("Hospedagem", CORES["NAM Tech"]), "ms": ("Financeiro", CORES["Sagan"]),
+}
+
+
+def carta(arquivo, nome, cor):
+    """Uma capa da galeria como carta de jogo: a foto dentro de uma moldura em
+    pixel, com o nome embaixo. A foto vai embutida no SVG (em base64), porque
+    um SVG usado como imagem no GitHub não pode carregar outro arquivo."""
+    foto = base64.b64encode((SAIDA.parent / f"{arquivo}-capa.jpg").read_bytes()).decode()
+    corpo = (f'<image x="12" y="12" width="240" height="428" preserveAspectRatio="xMidYMid slice" '
+             f'href="data:image/jpeg;base64,{foto}"/>' + texto(nome, 14, 448, cor, escala=4))
+    return painel(264, 484, nome, corpo, borda=cor)
+
+
+def barra_do_jogo(dados):
+    """Barra do topo, como o placar de um jogo: três vidas, a jogadora e a
+    "fase atual", que é o projeto que recebeu o último commit."""
+    ultimo_dia = max(dia for dias in dados.values() for dia in dias)
+    fase = next(nome for nome, dias in dados.items() if ultimo_dia in dias)
+    corpo = (f'<g class="vida">{texto("♥♥♥", 22, 13, "#ff5a5a", escala=3)}</g>'
+             + texto("jogadora 1", 100, 16, CLARO)
+             + texto(f"fase atual: {fase}", LARGURA - 22, 16, CORES[fase], a_direita=True))
+    estilo = ".vida{animation:vida 3s steps(1,end) infinite}\n@keyframes vida{0%,90%{opacity:1}95%{opacity:.4}}"
+    return painel(LARGURA, 44, f"Jogadora 1, fase atual: {fase}", corpo, estilo, borda="#ff5a5a")
+
+
+def rodape():
+    """Faixa de despedida, digitada em repetição como os títulos."""
+    frase = "continua no próximo commit"
+    largura = letras_em_pixels(frase)[1] * 3
+    corpo = texto(frase, (LARGURA - largura) // 2, 13, CLARO, escala=3, digita=0.3, classe="dl")
+    estilo = (".dl{animation:digita 12s steps(1,end) backwards infinite}\n"
+              "@keyframes digita{0%{opacity:0}1%,92%{opacity:1}93%,100%{opacity:0}}")
+    return painel(LARGURA, 44, "Continua no próximo commit", corpo, estilo, borda=LUA)
+
+
+# bloco de texto do README → cor dos cantos da caixa em volta dele
+CAIXAS = {"bio": LUA, "construi": CORES["Collynha"], "trabalho": CORES["Valência"]}
+
+
+def tampa_de_caixa(cor, em_cima):
+    """Metade de uma moldura (a de cima ou a de baixo) para pôr antes e depois
+    de um texto de verdade no README. O GitHub não deixa pôr borda em texto,
+    então a caixa fica aberta dos lados: só as duas tampas são imagem. O fundo
+    é transparente, para funcionar no tema claro e no escuro."""
+    y_linha, y_perna = (P, 2 * P) if em_cima else (2 * P, 0)
+    l = LARGURA - 4 * P
+    linhas = (f"M{2 * P},{y_linha}h{l}v{P}h-{l}z"
+              f"M{P},{y_perna}h{P}v{2 * P}h-{P}z" f"M{LARGURA - 2 * P},{y_perna}h{P}v{2 * P}h-{P}z")
+    cantos = quadrados([(P, y_linha), (LARGURA - 2 * P, y_linha)])
+    corpo = f'<path fill="{MOLDURA}" d="{linhas}"/><path fill="{cor}" d="{cantos}"/>'
+    return painel(LARGURA, 4 * P, "", corpo, fundo="none")
+
+
 def pecas_menores():
     """{nome do arquivo: SVG} de tudo que não depende dos commits."""
     cores = list(CORES.values())
-    pecas = {"ferramentas": faixa_de_ferramentas(), "start": botao_start()}
+    pecas = {"ferramentas": faixa_de_ferramentas(), "start": botao_start(), "rodape": rodape()}
+    for nome, cor in CAIXAS.items():
+        pecas[f"caixa-{nome}-topo"] = tampa_de_caixa(cor, em_cima=True)
+        pecas[f"caixa-{nome}-base"] = tampa_de_caixa(cor, em_cima=False)
+    for arquivo, (nome, cor) in CARTAS.items():
+        pecas[f"carta-{arquivo}"] = carta(arquivo, nome, cor)
     for k, (nome, frase) in enumerate(TITULOS.items()):
         pecas[f"titulo-{nome}"] = titulo_de_secao(frase, cores[k % len(cores)])
     for k, (nome, frase) in enumerate(BOTOES.items()):
@@ -510,7 +584,7 @@ if __name__ == "__main__":
         print(f"{nome}: {len(dias)} dias, {sum(dias.values())} commits")
     SAIDA.write_text(noite(dados), encoding="utf-8")
     print(f"gravado {SAIDA.name} ({SAIDA.stat().st_size // 1024} KB)")
-    menores = pecas_menores()
+    menores = pecas_menores() | {"barra": barra_do_jogo(dados)}
     for nome, svg in menores.items():
         SAIDA.with_name(f"{nome}.svg").write_text(svg, encoding="utf-8")
-    print(f"gravadas {len(menores)} peças menores (títulos, ferramentas e botões)")
+    print(f"gravadas {len(menores)} peças menores (títulos, inventário, botões, cartas, barra e rodapé)")

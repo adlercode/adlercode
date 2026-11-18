@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 16" role="img" aria-label="" shape-rendering="crispEdges">
+<title></title>
+<style>
+/* steps() faz a entrada em degraus, como animação de jogo antigo. */
+.d{animation:acende .01s steps(1,end) backwards}
+.t{animation:acende .4s steps(3,end) backwards}
+@keyframes acende{from{opacity:0}}
+@keyframes pisca{50%{opacity:.3}}
+
+/* Quem pediu menos movimento vê a peça pronta e parada. */
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path d="M4,0H876V4H880V12H876V16H4V12H0V4H4Z" fill="none"/>
+<path fill="#2b3a67" d="M8,4h864v4h-864zM4,8h4v8h-4zM872,8h4v8h-4z"/><path fill="#3fd9c2" d="M4,4h4v4h-4zM872,4h4v4h-4z"/>
+</svg>
