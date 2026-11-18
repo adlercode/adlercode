@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 40" role="img" aria-label="Site do Nilberto" shape-rendering="crispEdges">
+<title>Site do Nilberto</title>
+<style>
+/* steps() faz a entrada em degraus, como animação de jogo antigo. */
+.d{animation:acende .01s steps(1,end) backwards}
+.t{animation:acende .4s steps(3,end) backwards}
+@keyframes acende{from{opacity:0}}
+@keyframes pisca{50%{opacity:.3}}
+.seta{animation:vai .9s steps(2,end) infinite alternate}
+@keyframes vai{to{transform:translateX(4px)}}
+/* Quem pediu menos movimento vê a peça pronta e parada. */
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path d="M4,0H172V4H176V36H172V40H4V36H0V4H4Z" fill="#ff9a52"/>
+<path fill="#0b1020" d="M20,15h2v2h-2zM22,15h2v2h-2zM18,17h2v2h-2zM20,19h2v2h-2zM22,21h2v2h-2zM18,23h2v2h-2zM20,23h2v2h-2zM26,15h2v2h-2zM28,15h2v2h-2zM30,15h2v2h-2zM28,17h2v2h-2zM28,19h2v2h-2zM28,21h2v2h-2zM26,23h2v2h-2zM28,23h2v2h-2zM30,23h2v2h-2zM34,15h2v2h-2zM36,15h2v2h-2zM38,15h2v2h-2zM36,17h2v2h-2zM36,19h2v2h-2zM36,21h2v2h-2zM36,23h2v2h-2zM42,15h2v2h-2zM44,15h2v2h-2zM46,15h2v2h-2zM42,17h2v2h-2zM42,19h2v2h-2zM44,19h2v2h-2zM42,21h2v2h-2zM42,23h2v2h-2zM44,23h2v2h-2zM46,23h2v2h-2zM56,15h2v2h-2zM58,15h2v2h-2zM56,17h2v2h-2zM60,17h2v2h-2zM56,19h2v2h-2zM60,19h2v2h-2zM56,21h2v2h-2zM60,21h2v2h-2zM56,23h2v2h-2zM58,23h2v2h-2zM66,15h2v2h-2zM64,17h2v2h-2zM68,17h2v2h-2zM64,19h2v2h-2zM68,19h2v2h-2zM64,21h2v2h-2zM68,21h2v2h-2zM66,23h2v2h-2zM78,15h2v2h-2zM84,15h2v2h-2zM78,17h2v2h-2zM80,17h2v2h-2zM84,17h2v2h-2zM78,19h2v2h-2zM82,19h2v2h-2zM84,19h2v2h-2zM78,21h2v2h-2zM84,21h2v2h-2zM78,23h2v2h-2zM84,23h2v2h-2zM88,15h2v2h-2zM90,15h2v2h-2zM92,15h2v2h-2zM90,17h2v2h-2zM90,19h2v2h-2zM90,21h2v2h-2zM88,23h2v2h-2zM90,23h2v2h-2zM92,23h2v2h-2zM96,15h2v2h-2zM96,17h2v2h-2zM96,19h2v2h-2zM96,21h2v2h-2zM96,23h2v2h-2zM98,23h2v2h-2zM100,23h2v2h-2zM104,15h2v2h-2zM106,15h2v2h-2zM104,17h2v2h-2zM108,17h2v2h-2zM104,19h2v2h-2zM106,19h2v2h-2zM104,21h2v2h-2zM108,21h2v2h-2zM104,23h2v2h-2zM106,23h2v2h-2zM112,15h2v2h-2zM114,15h2v2h-2zM116,15h2v2h-2zM112,17h2v2h-2zM112,19h2v2h-2zM114,19h2v2h-2zM112,21h2v2h-2zM112,23h2v2h-2zM114,23h2v2h-2zM116,23h2v2h-2zM120,15h2v2h-2zM122,15h2v2h-2zM120,17h2v2h-2zM124,17h2v2h-2zM120,19h2v2h-2zM122,19h2v2h-2zM120,21h2v2h-2zM124,21h2v2h-2zM120,23h2v2h-2zM124,23h2v2h-2zM128,15h2v2h-2zM130,15h2v2h-2zM132,15h2v2h-2zM130,17h2v2h-2zM130,19h2v2h-2zM130,21h2v2h-2zM130,23h2v2h-2zM138,15h2v2h-2zM136,17h2v2h-2zM140,17h2v2h-2zM136,19h2v2h-2zM140,19h2v2h-2zM136,21h2v2h-2zM140,21h2v2h-2zM138,23h2v2h-2z"/><g class="seta"><path fill="#0b1020" d="M152,15h2v2h-2zM154,17h2v2h-2zM156,19h2v2h-2zM154,21h2v2h-2zM152,23h2v2h-2z"/></g>
+</svg>

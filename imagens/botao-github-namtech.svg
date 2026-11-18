@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 40" role="img" aria-label="NAM Tech no GitHub" shape-rendering="crispEdges">
+<title>NAM Tech no GitHub</title>
+<style>
+/* steps() faz a entrada em degraus, como animação de jogo antigo. */
+.d{animation:acende .01s steps(1,end) backwards}
+.t{animation:acende .4s steps(3,end) backwards}
+@keyframes acende{from{opacity:0}}
+@keyframes pisca{50%{opacity:.3}}
+.seta{animation:vai .9s steps(2,end) infinite alternate}
+@keyframes vai{to{transform:translateX(4px)}}
+/* Quem pediu menos movimento vê a peça pronta e parada. */
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path d="M4,0H192V4H196V36H192V40H4V36H0V4H4Z" fill="#ffd166"/>
+<path fill="#0b1020" d="M18,15h2v2h-2zM24,15h2v2h-2zM18,17h2v2h-2zM20,17h2v2h-2zM24,17h2v2h-2zM18,19h2v2h-2zM22,19h2v2h-2zM24,19h2v2h-2zM18,21h2v2h-2zM24,21h2v2h-2zM18,23h2v2h-2zM24,23h2v2h-2zM30,15h2v2h-2zM28,17h2v2h-2zM32,17h2v2h-2zM28,19h2v2h-2zM30,19h2v2h-2zM32,19h2v2h-2zM28,21h2v2h-2zM32,21h2v2h-2zM28,23h2v2h-2zM32,23h2v2h-2zM36,15h2v2h-2zM44,15h2v2h-2zM36,17h2v2h-2zM38,17h2v2h-2zM42,17h2v2h-2zM44,17h2v2h-2zM36,19h2v2h-2zM40,19h2v2h-2zM44,19h2v2h-2zM36,21h2v2h-2zM44,21h2v2h-2zM36,23h2v2h-2zM44,23h2v2h-2zM54,15h2v2h-2zM56,15h2v2h-2zM58,15h2v2h-2zM56,17h2v2h-2zM56,19h2v2h-2zM56,21h2v2h-2zM56,23h2v2h-2zM62,15h2v2h-2zM64,15h2v2h-2zM66,15h2v2h-2zM62,17h2v2h-2zM62,19h2v2h-2zM64,19h2v2h-2zM62,21h2v2h-2zM62,23h2v2h-2zM64,23h2v2h-2zM66,23h2v2h-2zM72,15h2v2h-2zM74,15h2v2h-2zM70,17h2v2h-2zM70,19h2v2h-2zM70,21h2v2h-2zM72,23h2v2h-2zM74,23h2v2h-2zM78,15h2v2h-2zM82,15h2v2h-2zM78,17h2v2h-2zM82,17h2v2h-2zM78,19h2v2h-2zM80,19h2v2h-2zM82,19h2v2h-2zM78,21h2v2h-2zM82,21h2v2h-2zM78,23h2v2h-2zM82,23h2v2h-2zM92,15h2v2h-2zM98,15h2v2h-2zM92,17h2v2h-2zM94,17h2v2h-2zM98,17h2v2h-2zM92,19h2v2h-2zM96,19h2v2h-2zM98,19h2v2h-2zM92,21h2v2h-2zM98,21h2v2h-2zM92,23h2v2h-2zM98,23h2v2h-2zM104,15h2v2h-2zM102,17h2v2h-2zM106,17h2v2h-2zM102,19h2v2h-2zM106,19h2v2h-2zM102,21h2v2h-2zM106,21h2v2h-2zM104,23h2v2h-2zM118,15h2v2h-2zM120,15h2v2h-2zM116,17h2v2h-2zM116,19h2v2h-2zM120,19h2v2h-2zM116,21h2v2h-2zM120,21h2v2h-2zM118,23h2v2h-2zM120,23h2v2h-2zM124,15h2v2h-2zM126,15h2v2h-2zM128,15h2v2h-2zM126,17h2v2h-2zM126,19h2v2h-2zM126,21h2v2h-2zM124,23h2v2h-2zM126,23h2v2h-2zM128,23h2v2h-2zM132,15h2v2h-2zM134,15h2v2h-2zM136,15h2v2h-2zM134,17h2v2h-2zM134,19h2v2h-2zM134,21h2v2h-2zM134,23h2v2h-2zM140,15h2v2h-2zM144,15h2v2h-2zM140,17h2v2h-2zM144,17h2v2h-2zM140,19h2v2h-2zM142,19h2v2h-2zM144,19h2v2h-2zM140,21h2v2h-2zM144,21h2v2h-2zM140,23h2v2h-2zM144,23h2v2h-2zM148,15h2v2h-2zM152,15h2v2h-2zM148,17h2v2h-2zM152,17h2v2h-2zM148,19h2v2h-2zM152,19h2v2h-2zM148,21h2v2h-2zM152,21h2v2h-2zM148,23h2v2h-2zM150,23h2v2h-2zM152,23h2v2h-2zM156,15h2v2h-2zM158,15h2v2h-2zM156,17h2v2h-2zM160,17h2v2h-2zM156,19h2v2h-2zM158,19h2v2h-2zM156,21h2v2h-2zM160,21h2v2h-2zM156,23h2v2h-2zM158,23h2v2h-2z"/><g class="seta"><path fill="#0b1020" d="M172,15h2v2h-2zM174,17h2v2h-2zM176,19h2v2h-2zM174,21h2v2h-2zM172,23h2v2h-2z"/></g>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 64" role="img" aria-label="Aperte start" shape-rendering="crispEdges">
+<title>Aperte start</title>
+<style>
+/* steps() faz a entrada em degraus, como animação de jogo antigo. */
+.d{animation:acende .01s steps(1,end) backwards}
+.t{animation:acende .4s steps(3,end) backwards}
+@keyframes acende{from{opacity:0}}
+@keyframes pisca{50%{opacity:.3}}
+.pisca{animation:pisca 1.1s steps(1,end) infinite}
+/* Quem pediu menos movimento vê a peça pronta e parada. */
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<path d="M4,0H228V4H232V60H228V64H4V60H0V4H4Z" fill="#ffc56b"/>
+<path fill="#c98f2e" d="M4,56h224v8h-224z"/><g class="pisca"><path fill="#0b1020" d="M64,18h4v4h-4zM68,22h4v4h-4zM72,26h4v4h-4zM68,30h4v4h-4zM64,34h4v4h-4zM96,18h4v4h-4zM100,18h4v4h-4zM92,22h4v4h-4zM96,26h4v4h-4zM100,30h4v4h-4zM92,34h4v4h-4zM96,34h4v4h-4zM108,18h4v4h-4zM112,18h4v4h-4zM116,18h4v4h-4zM112,22h4v4h-4zM112,26h4v4h-4zM112,30h4v4h-4zM112,34h4v4h-4zM128,18h4v4h-4zM124,22h4v4h-4zM132,22h4v4h-4zM124,26h4v4h-4zM128,26h4v4h-4zM132,26h4v4h-4zM124,30h4v4h-4zM132,30h4v4h-4zM124,34h4v4h-4zM132,34h4v4h-4zM140,18h4v4h-4zM144,18h4v4h-4zM140,22h4v4h-4zM148,22h4v4h-4zM140,26h4v4h-4zM144,26h4v4h-4zM140,30h4v4h-4zM148,30h4v4h-4zM140,34h4v4h-4zM148,34h4v4h-4zM156,18h4v4h-4zM160,18h4v4h-4zM164,18h4v4h-4zM160,22h4v4h-4zM160,26h4v4h-4zM160,30h4v4h-4zM160,34h4v4h-4z"/></g>
+</svg>
