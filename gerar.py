@@ -439,7 +439,7 @@ def noite(dados):
 # nome do arquivo → texto. As cores seguem a ordem das cores dos projetos.
 TITULOS = {
     "construi": "Fases concluídas", "trabalho": "Como eu jogo", "ferramentas": "Inventário",
-    "projetos": "Galeria", "contato": "Modo cooperativo",
+    "projetos": "Galeria", "contato": "Modo cooperativo", "lista": "Lista de fases",
 }
 FERRAMENTAS = ["Design", "Front-end", "HTML", "CSS", "JavaScript", "Three.js", "WebGL", "Python", "Java", "Firebase",
                "Cloudflare", "Git", "Claude Code", "Agentes de IA"]

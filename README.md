@@ -85,6 +85,30 @@ Ares, que tenta invadir uma cópia do site. Passou por ele, eu publico.
   <img src="imagens/carta-ms.svg" alt="Sistema de controle financeiro, tela inicial sem dados" width="15%">
 </p>
 
+<h2><img src="imagens/titulo-lista.svg" width="100%" alt="Lista de fases"></h2>
+
+Todos os meus projetos. Nome em azul é repositório aberto: clique para ver o código. Os privados mostram só o resumo.
+
+| Projeto | O que é | Tecnologias |
+|---|---|---|
+| [**agentes**](https://github.com/namtechbr/agentes) | Seis agentes de IA para o Claude Code: pesquisa, prompt, crítica, segurança, briefing e carreira. | <img src="https://skillicons.dev/icons?i=bash" height="28" alt="Shell"> + Claude Code |
+| [**skills**](https://github.com/namtechbr/skills) | Skills para o Claude Code: squad criativo, professor de IA e manutenção de memória. | <img src="https://skillicons.dev/icons?i=bash" height="28" alt="Shell"> + Claude Code |
+| [**Demo clínica**](https://github.com/namtechbr/demo-clinica) | Sistema de gestão de clínica (agenda, pacientes, financeiro) em um HTML só. | <img src="https://skillicons.dev/icons?i=html,css,js" height="28" alt="HTML, CSS, JavaScript"> |
+| [**Demo Doce Ana**](https://github.com/namtechbr/demo-doce-ana) | Landing de confeitaria com o pedido montado direto no WhatsApp. | <img src="https://skillicons.dev/icons?i=html,css,js" height="28" alt="HTML, CSS, JavaScript"> |
+| [**Manhattan Coffee House**](https://github.com/namtechbr/Manhattan---Coffee-House) | Site de uma cafeteria. | <img src="https://skillicons.dev/icons?i=html,css" height="28" alt="HTML, CSS"> |
+| [**Hospedagem**](https://github.com/namtechbr/Hospedagem-Teste) | Site de um serviço de hospedagem. | <img src="https://skillicons.dev/icons?i=html,css" height="28" alt="HTML, CSS"> |
+| [**Pet Shop**](https://github.com/namtechbr/Pet-Shop) | Site de um pet shop. | <img src="https://skillicons.dev/icons?i=html,css" height="28" alt="HTML, CSS"> |
+| **Atalaia** <sub>privado</sub> | Agente para escritórios de contabilidade: lê a notificação do governo, explica o que ela pede e calcula o prazo. Produto da Galad. | <img src="https://skillicons.dev/icons?i=java,spring,postgres,html,css" height="28" alt="Java, Spring, PostgreSQL, HTML, CSS"> |
+| **Dicasa** <sub>privado</sub> | App da cozinha de uma marca de açaí: preço de cada produto, pedidos, produção e uma ajudante com IA. | <img src="https://skillicons.dev/icons?i=html,css,js,workers" height="28" alt="HTML, CSS, JavaScript, Cloudflare Workers"> + Gemini |
+| **Collynha** <sub>privado</sub> | Plataforma de preparação para o ENEM: questões, videoaulas e flashcards. | <img src="https://skillicons.dev/icons?i=html,css,js,firebase,cloudflare" height="28" alt="HTML, CSS, JavaScript, Firebase, Cloudflare"> |
+| **Laboratório Valência** <sub>privado</sub> | Química com elementos, reações e moléculas em 3D. | <img src="https://skillicons.dev/icons?i=js,threejs,firebase,cloudflare" height="28" alt="JavaScript, Three.js, Firebase, Cloudflare"> |
+| **Laboratório Euler** <sub>privado</sub> | Física e matemática com instrumentos, fórmulas e aulas. | <img src="https://skillicons.dev/icons?i=html,css,js,firebase,cloudflare" height="28" alt="HTML, CSS, JavaScript, Firebase, Cloudflare"> |
+| **Observatório Sagan** <sub>privado</sub> | Astronomia com o céu em 3D, aberto a qualquer pessoa. | <img src="https://skillicons.dev/icons?i=html,css,js,threejs,cloudflare" height="28" alt="HTML, CSS, JavaScript, Three.js, Cloudflare"> |
+| **Olimpo** <sub>privado</sub> | Painel para acompanhar o meu time de agentes de IA. | <img src="https://skillicons.dev/icons?i=nodejs,js,py,swift" height="28" alt="Node.js, JavaScript, Python, Swift"> |
+| **Financeiro de uma assessoria** <sub>privado</sub> | Sistema de controle financeiro feito para um cliente. | <img src="https://skillicons.dev/icons?i=html,css,js,firebase,cloudflare" height="28" alt="HTML, CSS, JavaScript, Firebase, Cloudflare"> |
+| **Site de um personal trainer** <sub>privado</sub> | Site feito para um cliente. | <img src="https://skillicons.dev/icons?i=html,js,cloudflare" height="28" alt="HTML, JavaScript, Cloudflare"> |
+| **Site da Galad** <sub>privado</sub> | A página da minha empresa. | <img src="https://skillicons.dev/icons?i=html,css,js,cloudflare" height="28" alt="HTML, CSS, JavaScript, Cloudflare"> |
+
 <h2><img src="imagens/titulo-contato.svg" width="100%" alt="Modo cooperativo"></h2>
 
 Quer jogar junto ou só dar uma olhada no resto do mapa? É por aqui:
