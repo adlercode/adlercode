@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Gera imagens/noite.svg: a "noite de commits" em pixel art do README do perfil.
+"""Gera imagens/mapa.svg: o "mapa de fases" em pixel art do README do perfil.
 
-Cada projeto tem uma cor, uma constelação no céu e um prédio na cidade:
-  - cada estrela é um dia de commits (maior = mais commits naquele dia);
-  - a altura do prédio são os commits do projeto (um andar a cada 4);
-  - cada janela acesa é um dia de trabalho.
-Carro, estrela cadente, luz das antenas, poeira de estrelas e prédios ao fundo
-são só enfeite: não representam dado nenhum.
+Cada projeto é uma ilha, na cor dele:
+  - o tamanho da ilha cresce com os commits (pela raiz quadrada, para o
+    projeto com mais commits não engolir o mapa; o número exato vai escrito);
+  - cada casinha acesa é um dia de trabalho;
+  - a trilha pontilhada liga as ilhas na ordem em que cada projeto começou;
+  - a bandeira fica na "fase atual", o projeto do último commit.
+As marolas do mar são só enfeite.
 
 Os dados vêm do `git log` das pastas locais (não da API do GitHub), porque o
 calendário público do GitHub não conta os repositórios privados. Só saem daqui
@@ -14,7 +15,10 @@ datas e contagens: nenhuma mensagem de commit vai para a imagem.
 
 Tudo é desenhado com quadradinhos numa grade, inclusive as letras: o README do
 GitHub não deixa carregar fonte de fora nem rodar JavaScript, então a fonte
-pixel mora aqui e o movimento é só CSS.
+pixel mora aqui e o movimento é só CSS. A animação só faz as coisas SURGIREM
+(fill "backwards"): se o navegador não animar, o mapa aparece pronto. Nada
+pode depender da animação para sumir (a cidade antiga tinha uma "cortina" que
+ficava preta por cima quando a animação não rodava).
 
 Uso:  python3 gerar.py     (depois: commit + push da pasta imagens/)
 """
@@ -32,7 +36,7 @@ from pathlib import Path
 
 MONOREPO = Path.home() / "Documents/VScode"
 ATALAIA = MONOREPO / "namtech-agents/atalaia"
-SAIDA = Path(__file__).parent / "imagens/noite.svg"
+SAIDA = Path(__file__).parent / "imagens/mapa.svg"
 
 # No monorepo, o começo da mensagem do commit diz de qual projeto ele é
 # ("Collynha: …", "Landing: …"). A ordem importa: vale a primeira que casar.
@@ -49,12 +53,8 @@ CORES = {
     "Sagan": "#ffd166", "NAM Tech": "#5aa2ff", "Atalaia": "#b9ee5a",
 }
 CLARO, FRACO, FUNDO = "#ece8d8", "#7684a8", "#0b1020"
-# O céu clareia em faixas até o horizonte, do azul-noite ao azul-petróleo.
-FAIXAS_DO_CEU = ["#0d1630", "#10203d", "#142c4a", "#183a56"]
-LUA, LUZ_DO_POSTE = "#ffe9a8", "#ffd98a"
-LUA_FORMA = ["..mmm..", ".mmm...", "mmm....", "mm.....", "mmm....", ".mmm...", "..mmm.."]
-PREDIO, JANELA_APAGADA, PREDIO_AO_FUNDO, POEIRA = "#1b2545", "#121a33", "#10182f", "#3a4670"
-MOLDURA = "#2b3a67"
+LUA, PREDIO, MOLDURA = "#ffe9a8", "#1b2545", "#2b3a67"
+OCEANO, RASO, ONDA = "#0d1d3a", "#14294d", "#2a4a7a"
 
 MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
 
@@ -63,16 +63,12 @@ MESES = "jan fev mar abr mai jun jul ago set out nov dez".split()
 P = 4
 LARGURA, ALTURA = 880, 648
 BORDA_E, BORDA_D = 54, LARGURA - 54  # onde os textos começam e terminam
-CEU_TOPO, CEU_ALTURA = 84, 158  # faixa onde ficam as constelações
-CHAO = 135  # linha da rua, em células
-# A entrada tem três atos: o título é digitado e os prédios sobem do chão;
-# depois as luzes acendem na ordem do calendário; por fim entram os enfeites.
-INICIO_DAS_LUZES = 2.4  # segundo em que a primeira estrela acende
-DURACAO = 4.5  # segundos que as luzes levam para acender todas
-SUBIDA = 0.6  # segundos que um prédio leva para subir
-PASSO_LINHA = 0.035  # segundos entre um ponto e o seguinte da linha
-COMMITS_POR_ANDAR = 4
-JANELAS_POR_ANDAR = 4
+INICIO, DURACAO = 1.0, 5.0  # quando a primeira ilha surge e quanto tempo a viagem leva
+MARGEM = 30  # células: espaço para o texto das ilhas das pontas
+LINHAS_DAS_ILHAS = (50, 102)  # altura (em células) das ilhas de cima e das de baixo
+# Bandeira em dois quadros que se revezam: parece tremular. m = mastro, b = pano.
+BANDEIRA = (["mbbb", "mbb.", "mb..", "m...", "m...", "m..."],
+            ["mbb.", "mbbb", "mb..", "m...", "m...", "m..."])
 
 # Fonte pixel de 5 linhas (largura variável). "#" é pixel aceso.
 LETRAS = {
@@ -95,14 +91,6 @@ LETRAS = {
 # Acentos ficam duas linhas acima da letra (sobra uma linha de respiro).
 ACENTOS = {"́": "..#/.#.", "̂": ".#./#.#"}  # agudo e circunflexo
 
-# Formato da estrela conforme o tamanho: ponto, cruz e cruz grande.
-PONTO = [(0, 0)]
-CRUZ = PONTO + [(1, 0), (-1, 0), (0, 1), (0, -1)]
-CRUZ_GRANDE = CRUZ + [(2, 0), (-2, 0), (0, 2), (0, -2)]
-
-# O carro, visto de lado: c = lataria, v = vidro, f = farol, r = roda.
-CARRO = ["...cccc...", ".ccvvcvc..", "cccccccccf", ".r.....r.."]
-CORES_DO_CARRO = {"c": "#ff5a5a", "v": "#9fd8ff", "f": "#fff6da", "r": "#ece8d8"}
 
 
 # ── Dados ────────────────────────────────────────────────────────────────
@@ -137,7 +125,7 @@ def data_curta(iso):
 
 def mistura(cor, base, quanto):
     """Puxa `base` um pouco na direção de `cor` (quanto = 0 a 1). Serve para
-    cada prédio ter um leve tom do projeto dele sem deixar de ser escuro."""
+    cada ilha ter um leve tom do projeto dele sem deixar de ser escura."""
     canais = [(int(cor[i:i + 2], 16), int(base[i:i + 2], 16)) for i in (1, 3, 5)]
     return "#" + "".join(f"{round(b + (c - b) * quanto):02x}" for c, b in canais)
 
@@ -231,7 +219,7 @@ def painel(largura, altura, titulo, corpo, estilo="", descricao="", fundo=FUNDO,
 
 
 def linha_pontilhada(a, b):
-    """Células entre as estrelas a e b (algoritmo de Bresenham), uma sim, uma não."""
+    """Células entre os pontos a e b (algoritmo de Bresenham), uma sim, uma não."""
     (x, y), (xb, yb) = a, b
     dx, dy = abs(xb - x), -abs(yb - y)
     sx, sy = (1 if x < xb else -1), (1 if y < yb else -1)
@@ -243,195 +231,148 @@ def linha_pontilhada(a, b):
             erro, x = erro + dy, x + sx
         if dobro <= dx:
             erro, y = erro + dx, y + sy
-    # Deixa um vão de 3 células em cada ponta para não encostar nas estrelas.
+    # Deixa um vão de 3 células em cada ponta para não encostar no que liga.
     return caminho[3:-2:2]
 
 
-# ── As partes da cena ────────────────────────────────────────────────────
+# ── O mapa ───────────────────────────────────────────────────────────────
 
-def enfeites_do_fundo():
-    """Poeira de estrelas e prédios distantes. Parados, só para dar profundidade."""
-    sorte = random.Random("fundo")  # semente fixa: o fundo não muda a cada geração
-    poeira = [(sorte.randrange(12, LARGURA - 12, 2), sorte.randrange(52, CHAO * P - 80, 2)) for _ in range(90)]
-    # Faixas do céu: cada uma cobre daqui até a rua, a mais clara por último.
-    pecas = [bloco(2, CHAO - (len(FAIXAS_DO_CEU) - k) * 13, LARGURA // P - 4, (len(FAIXAS_DO_CEU) - k) * 13, cor)
-             for k, cor in enumerate(FAIXAS_DO_CEU)]
-    pecas.append(f'<g class="t" style="animation-delay:.8s">{figura(LUA_FORMA, {"m": LUA}, 205, 13)}</g>')
-    # A poeira aparece em três levas, e a última fica cintilando devagar.
-    pecas += [
-        f'<path class="{classe}" fill="{POEIRA}" d="{quadrados(poeira[leva::3], 2)}" style="animation-delay:{0.2 + leva * 0.5:.1f}s"/>'
-        for leva, classe in enumerate(["t", "t", "cintila"])
-    ]
-    pecas.append('<g class="sobe">')
-    x = 4
-    while x < LARGURA // P - 4:
-        largura = sorte.randint(6, 12)
-        altura = sorte.randint(10, 34)
-        pecas.append(bloco(x, CHAO - altura, largura, altura, PREDIO_AO_FUNDO))
-        x += largura + sorte.randint(0, 2)
-    pecas.append("</g>")
-    return pecas
+def forma_da_ilha(cx, cy, raio, sorte):
+    """Células da ilha: um círculo com a borda ondulada (duas senoides sorteadas),
+    para cada ilha ter um contorno próprio. Devolve terra, praia e água rasa."""
+    f1, f2 = sorte.uniform(0, 6.3), sorte.uniform(0, 6.3)
+    terra, raso = set(), set()
+    for dy in range(-raio - 3, raio + 4):
+        for dx in range(-raio - 3, raio + 4):
+            angulo = math.atan2(dy, dx)
+            borda = raio * (1 + 0.16 * math.sin(3 * angulo + f1) + 0.09 * math.sin(5 * angulo + f2))
+            d = math.hypot(dx, dy)
+            if d <= borda:
+                terra.add((cx + dx, cy + dy))
+            elif d <= borda + 2.5:
+                raso.add((cx + dx, cy + dy))
+    # Praia = terra que encosta na água por algum lado.
+    praia = {(x, y) for x, y in terra if {(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)} - terra}
+    return terra, praia, raso
 
 
-def constelacao(nome, dias, centro, atraso, ultimo_dia):
-    """As estrelas de um projeto, ligadas na ordem do tempo, acima do prédio dele."""
+def celulas(conjunto):
+    return quadrados([(x * P, y * P) for x, y in conjunto])
+
+
+def ilha(nome, dias, cx, cy, raio, aparece, atraso):
+    """A ilha de um projeto. Devolve (peças, células ocupadas, ponto do topo)."""
     cor = CORES[nome]
-    # A semente é o nome do projeto: a constelação fica igual a cada geração.
-    sorte = random.Random(nome)
-    ordenados = sorted(dias)
-    largura = 104
-    passo = largura / len(ordenados)
-    estrelas = []  # (coluna, linha, dia) na grade de pixels
-    for i, dia in enumerate(ordenados):
-        x = centro - largura / 2 + (i + 0.5) * passo + sorte.uniform(-0.3, 0.3) * passo
-        y = CEU_TOPO + sorte.random() * CEU_ALTURA
-        estrelas.append((round(x / P), round(y / P), dia))
+    sorte = random.Random(nome)  # semente = nome: a ilha sai igual a cada geração
+    terra, praia, raso = forma_da_ilha(cx, cy, raio, sorte)
+    miolo = terra - praia
+    # Vagas de casinha: grade de 3 em 3 células, só onde a casa (2x2) e a
+    # volta dela cabem no miolo da ilha, longe da praia.
+    vagas = [(x, y) for x, y in sorted(terra)
+             if (x - cx) % 3 == 0 and (y - cy) % 3 == 0
+             and all((x + i, y + j) in miolo for i in range(-1, 3) for j in range(-1, 3))]
+    casas = sorte.sample(vagas, len(dias))  # falha se a ilha for pequena demais para os dias
 
-    pecas = []
-    # Linhas primeiro, para as estrelas ficarem por cima. Cada ponto acende
-    # um depois do outro e o último chega junto com a estrela de destino.
-    for (xa, ya, _), (xb, yb, dia) in zip(estrelas, estrelas[1:]):
-        pontos = linha_pontilhada((xa, ya), (xb, yb))
-        for k, (cx, cy) in enumerate(pontos):
-            espera = max(atraso(dia) - (len(pontos) - k) * PASSO_LINHA, 0)
-            pecas.append(bloco(cx, cy, 1, 1, cor, f' class="l" style="animation-delay:{espera:.2f}s"'))
-    for cx, cy, dia in estrelas:
-        forma = PONTO if dias[dia] <= 2 else CRUZ if dias[dia] <= 6 else CRUZ_GRANDE
-        classe = "u" if dia == ultimo_dia else "e"
-        caminho = quadrados([((cx + i) * P, (cy + j) * P) for i, j in forma])
-        pecas.append(f'<path class="{classe}" fill="{cor}" d="{caminho}" style="animation-delay:{atraso(dia):.2f}s"/>')
-    return pecas
+    pecas = [f'<g class="t" style="animation-delay:{aparece:.2f}s">',
+             f'<path fill="{RASO}" d="{celulas(raso)}"/>',
+             f'<path fill="{mistura(cor, PREDIO, 0.28)}" d="{celulas(miolo)}"/>',
+             f'<path fill="{mistura(cor, PREDIO, 0.7)}" d="{celulas(praia)}"/>',
+             "".join(bloco(x, y, 2, 2, mistura(cor, PREDIO, 0.12)) for x, y in vagas), "</g>"]
+    # Casas acendem de cima para baixo, na ordem dos dias.
+    for (x, y), dia in zip(sorted(casas, key=lambda c: (c[1], c[0])), sorted(dias)):
+        pecas.append(bloco(x, y, 2, 2, cor, f' class="e" style="animation-delay:{atraso(dia):.2f}s"'))
 
-
-def predio(nome, dias, centro, indice, atraso, ultimo_dia):
-    """O prédio de um projeto: altura = commits, janela acesa = dia de trabalho."""
-    cor = CORES[nome]
-    n_commits = sum(dias.values())
-    andares = math.ceil(n_commits / COMMITS_POR_ANDAR)
-    largura = 2 + JANELAS_POR_ANDAR * 5  # janela de 3 células + 2 de parede
-    altura = andares * 5 + 2
-    x = round(centro / P) - largura // 2
-    topo = CHAO - altura
-
-    # O prédio inteiro (parede, telhado e janelas apagadas) sobe do chão, um
-    # depois do outro, da esquerda para a direita.
-    subida = 0.5 + indice * 0.2
-    parede = mistura(cor, PREDIO, 0.2)
-    pecas = [f'<g class="sobe" style="animation-delay:{subida:.1f}s">', bloco(x, topo, largura, altura, parede)]
-    # Um detalhe de telhado diferente a cada prédio, para a silhueta não
-    # parecer gráfico de barras: antena, andar recuado ou caixa-d'água.
-    telhado = [(x + 10, topo - 5, 1, 5), (x + 3, topo - 3, 16, 3), (x + 13, topo - 4, 5, 4)][indice % 3]
-    pecas.append(bloco(*telhado, parede))
-    if indice % 3 == 0:  # luz vermelha no alto da antena, como em prédio de verdade
-        pecas.append(bloco(x + 10, topo - 6, 1, 1, "#ff5a5a", ' class="farol"'))
-
-    vagas = [(x + 2 + coluna * 5, topo + 2 + andar * 5)
-             for andar in range(andares) for coluna in range(JANELAS_POR_ANDAR)]
-    pecas += [bloco(jx, jy, 3, 3, mistura(cor, JANELA_APAGADA, 0.1)) for jx, jy in vagas]
+    # Nome e números embaixo da ilha, centralizados.
+    base = (max(y for _, y in terra) + 4) * P
+    n_dias = len(dias)
+    linhas = [(nome, cor), (f"{sum(dias.values())} commits · {n_dias} {'dia' if n_dias == 1 else 'dias'}", FRACO)]
+    letreiro = set()  # células do texto: trilha e marolas não passam por cima
+    pecas.append(f'<g class="t" style="animation-delay:{aparece + 0.3:.2f}s">')
+    for k, (frase, tom) in enumerate(linhas):
+        largura = letras_em_pixels(frase)[1] * 2
+        pecas.append(texto(frase, cx * P - largura // 2, base + k * 16, tom))
+        letreiro |= {(x, base // P + k * 4 + y)
+                     for x in range(cx - largura // 8 - 2, cx + largura // 8 + 3) for y in range(-1, 4)}
     pecas.append("</g>")
-    # Cada dia de commits acende uma janela, sorteada com a semente do nome.
-    acesas = random.Random(nome).sample(vagas, len(dias))
-    for (jx, jy), dia in zip(acesas, sorted(dias)):
-        classe = "u" if dia == ultimo_dia else "e"
-        pecas.append(bloco(jx, jy, 3, 3, cor, f' class="{classe}" style="animation-delay:{atraso(dia):.2f}s"'))
-
-    base = CHAO * P + 14
-    # O nome é digitado assim que o prédio termina de subir.
-    pecas.append(
-        texto(nome, x * P, base, cor, digita=subida + SUBIDA)
-        + f'<g class="t" style="animation-delay:{subida + SUBIDA + 0.5:.1f}s">'
-        + texto(f"{n_commits} commits", x * P, base + 16, FRACO)
-        + texto(f'{len(dias)} {"dia" if len(dias) == 1 else "dias"}', x * P, base + 32, FRACO)
-        + "</g>"
-    )
-    return pecas
+    return pecas, terra | raso | letreiro, (cx, min(y for _, y in terra))
 
 
-def enfeites_animados():
-    """Carro que atravessa a rua e estrela cadente. Entram depois que a cena acendeu."""
-    espera = INICIO_DAS_LUZES + DURACAO + 1
-    rastro = "".join(bloco(175 + 2 * k, 20 - k, 1, 1, CLARO, f' opacity="{1 - k * 0.3:.1f}"') for k in range(4))
-    return [
-        f'<g class="cadente" style="animation-delay:{espera:.1f}s">{rastro}</g>',
-        f'<g class="carro" style="animation-delay:{espera:.1f}s">{figura(CARRO, CORES_DO_CARRO, 140, CHAO - 4)}</g>',
-    ]
+def ondas(ocupado):
+    """Marolas espalhadas pelo mar, piscando devagar em três levas (só enfeite)."""
+    sorte = random.Random("ondas")
+    marolas = [(sorte.randrange(4, LARGURA // P - 6), sorte.randrange(16, 140)) for _ in range(90)]
+    marolas = [(x, y) for x, y in marolas if not {(x, y), (x + 2, y)} & ocupado]
+    return [f'<path class="onda" fill="{ONDA}" d="{celulas([(x + i, y) for x, y in marolas[leva::3] for i in (0, 2)])}" '
+            f'style="animation-delay:{leva * 1.3:.1f}s"/>' for leva in range(3)]
 
 
-def cortina():
-    """Blocos escuros que cobrem a cena e somem em ordem sorteada: a tela
-    "dissolve" ao abrir a página e a cidade aparece por baixo, já subindo."""
-    sorte = random.Random("cortina")
-    lado = 8  # em células
-    return [bloco(x, y, lado, lado, FUNDO, f' class="c" style="animation-delay:{sorte.uniform(0.1, 1.3):.2f}s"')
-            for y in range(0, ALTURA // P, lado) for x in range(0, LARGURA // P, lado)]
-
-
-# ── A cena inteira ───────────────────────────────────────────────────────
-
-def noite(dados):
+def mapa(dados):
+    ordem = sorted(dados, key=lambda nome: min(dados[nome]))  # pela data do 1º commit
     todos_os_dias = sorted({dia for dias in dados.values() for dia in dias})
     primeiro, ultimo_dia = date.fromisoformat(todos_os_dias[0]), todos_os_dias[-1]
     intervalo = max((date.fromisoformat(ultimo_dia) - primeiro).days, 1)
-    total = sum(sum(dias.values()) for dias in dados.values())
+    total = sum(sum(d.values()) for d in dados.values())
+    maior = max(sum(d.values()) for d in dados.values())
 
     def atraso(iso):
-        # A cena acende na ordem do calendário: dia mais antigo primeiro.
-        return INICIO_DAS_LUZES + DURACAO * (date.fromisoformat(iso) - primeiro).days / intervalo
+        # O mapa acende na ordem do calendário: dia mais antigo primeiro.
+        return INICIO + DURACAO * (date.fromisoformat(iso) - primeiro).days / intervalo
 
-    vaga = (LARGURA - 56) / len(dados)  # largura da coluna de cada projeto
-    pecas = enfeites_do_fundo()
-    for indice, (nome, dias) in enumerate(dados.items()):
-        centro = 28 + (indice + 0.5) * vaga
-        pecas += constelacao(nome, dias, centro, atraso, ultimo_dia)
-        pecas += predio(nome, dias, centro, indice, atraso, ultimo_dia)
-    # Postes de luz nos vãos entre os prédios, acesos depois que eles sobem.
-    pecas.append('<g class="t" style="animation-delay:2s">')
-    for vao in range(1, len(dados)):
-        x = round((28 + vao * vaga) / P)
-        pecas += [bloco(x, CHAO - 7, 1, 7, "#2b3a67"), bloco(x - 1, CHAO - 8, 3, 1, LUZ_DO_POSTE)]
-    pecas.append("</g>")
-    pecas.append(bloco(7, CHAO, LARGURA // P - 14, 1, "#4f5f8f", ' class="t"'))  # a rua
-    pecas += enfeites_animados()
+    # Ilhas em zigue-zague, como num mapa de mundo de jogo: uma em cima, outra embaixo.
+    passo = (LARGURA // P - 2 * MARGEM) / max(len(ordem) - 1, 1)
+    ilhas, ocupado, paradas, topos = [], set(), [], {}
+    for k, nome in enumerate(ordem):
+        dias = dados[nome]
+        raio = round(6 + 9 * math.sqrt(sum(dias.values()) / maior))
+        cx, cy = round(MARGEM + k * passo), LINHAS_DAS_ILHAS[k % 2]
+        aparece = atraso(min(dias)) - 0.3
+        pecas, ocupadas, topos[nome] = ilha(nome, dias, cx, cy, raio, aparece, atraso)
+        ilhas += pecas
+        ocupado |= ocupadas
+        paradas.append(((cx, cy), aparece))
 
-    # Cor do rodapé = cor do projeto que recebeu o último commit.
-    cor_do_ultimo = next(CORES[nome] for nome, dias in dados.items() if ultimo_dia in dias)
+    fundo = ondas(ocupado)
+    # Trilha pontilhada de uma ilha à outra, acendendo ponto a ponto até a
+    # próxima ilha surgir. Some onde passaria por cima de ilha ou de texto.
+    for (a, _), (b, chega) in zip(paradas, paradas[1:]):
+        pontos = [c for c in linha_pontilhada(a, b) if c not in ocupado]
+        for n, (x, y) in enumerate(pontos):
+            espera = max(chega - (len(pontos) - n) * 0.04, 0)
+            fundo.append(bloco(x, y, 1, 1, CLARO, f' class="l" style="animation-delay:{espera:.2f}s"'))
+
+    # Bandeira na fase atual, em cima da ilha, quando a viagem termina.
+    fase = next(nome for nome, dias in dados.items() if ultimo_dia in dias)
+    bx, by = topos[fase]
+    fim = INICIO + DURACAO + 0.4
+    bandeira = [f'<g class="b{q}" style="animation-delay:{fim:.1f}s">'
+                f'{figura(quadro, {"m": CLARO, "b": CORES[fase]}, bx, by - 6)}</g>'
+                for q, quadro in enumerate(BANDEIRA)]
+
     cabecalho = f"{total} commits em {len(todos_os_dias)} dias, desde {data_curta(todos_os_dias[0])} de {primeiro.year}"
-    legenda = f"estrela e janela acesa = um dia de trabalho · andar = {COMMITS_POR_ANDAR} commits"
-    descricao = (
-        f"Noite de commits de Nicolly Adler: {total} commits em {len(todos_os_dias)} dias, "
-        f"de {data_curta(todos_os_dias[0])} a {data_curta(ultimo_dia)}. "
-        + " ".join(f"{nome}: {sum(d.values())} commits em {len(d)} dias." for nome, d in dados.items())
-    )
-    estilo = f"""
-.e{{animation:acende .3s steps(3,end) backwards}}
-.l{{opacity:.45;animation:acende .1s steps(1,end) backwards}}
-/* Estrela e janela do último commit piscam: é o "estou aqui agora" da cena. */
-.u{{animation:acende .3s steps(3,end) backwards,pisca 1.4s steps(1,end) infinite}}
-.farol{{animation:pisca 2s steps(1,end) infinite}}
-.cintila{{animation:acende .4s steps(3,end) backwards,pisca 5s steps(1,end) infinite}}
-/* Prédio sobe do chão: cresce de baixo para cima, em degraus. */
-.sobe{{transform-box:fill-box;transform-origin:50% 100%;animation:sobe {SUBIDA}s steps(8,end) backwards}}
-/* O carro e a estrela cadente passam e somem; o resto do ciclo é espera. */
-.carro{{animation:passa 18s steps(150,end) backwards infinite}}
-.cadente{{opacity:0;animation:cai 13s linear infinite}}
-@keyframes sobe{{from{{transform:scaleY(0)}}}}
-@keyframes passa{{0%{{transform:translateX(-640px)}}50%,100%{{transform:translateX(340px)}}}}
-@keyframes cai{{0%{{opacity:0;transform:translate(0,0)}}1%{{opacity:1}}7%,100%{{opacity:0;transform:translate(-260px,130px)}}}}
-/* A cortina some bloco por bloco; sem movimento, ela nem aparece. */
-.c{{animation:some .01s steps(1,end) forwards}}
-@keyframes some{{to{{opacity:0}}}}
-@media (prefers-reduced-motion:reduce){{.c{{display:none}}}}"""
+    legenda = "ilha = projeto · maior = mais commits · casa acesa = dia de trabalho"
+    descricao = (f"Mapa de fases de Nicolly Adler: {total} commits em {len(todos_os_dias)} dias, "
+                 f"de {data_curta(todos_os_dias[0])} a {data_curta(ultimo_dia)}. "
+                 + " ".join(f"{n}: {sum(dados[n].values())} commits em {len(dados[n])} dias." for n in ordem)
+                 + f" Fase atual: {fase}.")
+    estilo = """
+.e{animation:acende .3s steps(3,end) backwards}
+.l{opacity:.5;animation:acende .1s steps(1,end) backwards}
+.onda{animation:pisca 4s steps(1,end) infinite}
+/* Os dois quadros da bandeira se revezam (o segundo começa meio ciclo depois). */
+.b0{animation:acende .01s steps(1,end) backwards,quadro 1s steps(1,end) infinite}
+.b1{animation:acende .01s steps(1,end) backwards,quadro 1s steps(1,end) -.5s infinite}
+@keyframes quadro{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.b1{display:none}}"""
     corpo = "\n".join([
-        texto("Noite de commits", BORDA_E, 24, CLARO, escala=3, digita=0.1),
-        f'<g class="t" style="animation-delay:1.2s">{texto(cabecalho, BORDA_D, 27, FRACO, a_direita=True)}</g>',
-        *pecas,
-        f'<g class="t" style="animation-delay:{INICIO_DAS_LUZES + DURACAO + 0.5:.2f}s">',
+        texto("Mapa de fases", BORDA_E, 24, CLARO, escala=3, digita=0.1),
+        f'<g class="t" style="animation-delay:.8s">{texto(cabecalho, BORDA_D, 27, FRACO, a_direita=True)}</g>',
+        *fundo, *ilhas, *bandeira,
+        f'<g class="t" style="animation-delay:{fim:.2f}s">',
         texto(legenda, BORDA_E, ALTURA - 30, FRACO),
-        texto(f"● último commit: {data_curta(ultimo_dia)}", BORDA_D, ALTURA - 30, cor_do_ultimo, a_direita=True),
+        texto(f"● fase atual: {fase}", BORDA_D, ALTURA - 30, CORES[fase], a_direita=True),
         "</g>",
-        *cortina(),
     ])
-    return painel(LARGURA, ALTURA, "Noite de commits", corpo, estilo, descricao, borda=LUA)
+    return painel(LARGURA, ALTURA, "Mapa de fases", corpo, estilo, descricao, fundo=OCEANO, borda=LUA)
 
 
 # ── Peças menores do README ──────────────────────────────────────────────
@@ -454,7 +395,7 @@ def titulo_de_secao(frase, cor):
     porque a seção fica lá embaixo: a entrada única passaria sem ninguém ver."""
     _, largura = letras_em_pixels(frase)
     fim_do_texto = 44 + largura * 3
-    # Linha pontilhada do fim do texto até a borda, como as das constelações.
+    # Linha pontilhada do fim do texto até a borda, como a trilha do mapa.
     pontilhado = quadrados([(x, 20) for x in range(fim_do_texto + 16, LARGURA - 24, 2 * P)])
     corpo = (texto(">", 22, 13, cor, escala=3)
              + texto(frase, 44, 13, CLARO, escala=3, digita=0.3, classe="dl")
@@ -466,7 +407,7 @@ def titulo_de_secao(frase, cor):
 
 def faixa_de_ferramentas():
     """Um selo por ferramenta, cada um com uma "janela" colorida que pisca de
-    vez em quando, uma depois da outra, como as janelas da cidade."""
+    vez em quando, uma depois da outra, como as casinhas do mapa."""
     cores, pecas = list(CORES.values()), []
     x, y, altura_do_selo = 22, 18, 28
     for k, nome in enumerate(FERRAMENTAS):
@@ -577,12 +518,11 @@ def pecas_menores():
         pecas[f"botao-{nome}"] = botao(frase, cores[k % len(cores)])
     return pecas
 
-
 if __name__ == "__main__":
     dados = contar_por_projeto()
     for nome, dias in dados.items():
         print(f"{nome}: {len(dias)} dias, {sum(dias.values())} commits")
-    SAIDA.write_text(noite(dados), encoding="utf-8")
+    SAIDA.write_text(mapa(dados), encoding="utf-8")
     print(f"gravado {SAIDA.name} ({SAIDA.stat().st_size // 1024} KB)")
     menores = pecas_menores() | {"barra": barra_do_jogo(dados)}
     for nome, svg in menores.items():

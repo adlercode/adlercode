@@ -14,7 +14,7 @@ rabisco até a publicação.
 
 <img src="imagens/caixa-bio-base.svg" width="100%" alt="">
 
-<img src="imagens/noite.svg" width="100%" alt="Noite de commits: uma cidade em pixel art em que cada projeto é um prédio com uma constelação em cima. Cada estrela e cada janela acesa é um dia de trabalho, e a altura do prédio são os commits do projeto.">
+<img src="imagens/mapa.svg" width="100%" alt="Mapa de fases: um mapa de jogo em pixel art em que cada projeto é uma ilha, ligada à seguinte por uma trilha na ordem em que comecei. Quanto maior a ilha, mais commits; cada casinha acesa é um dia de trabalho, e a bandeira marca a fase atual.">
 
 Esse é o mapa. Cada prédio é um projeto meu: ele sobe um andar a cada quatro commits e acende uma janela em
 cada dia que eu mexo nele. As estrelas marcam os mesmos dias lá no céu.
